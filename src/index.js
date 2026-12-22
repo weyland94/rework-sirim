@@ -30,10 +30,14 @@ export default {
     if (!env.ACCESS_PIN) return J({ error: 'Server is not configured (ACCESS_PIN missing).' }, 500);
     if (!safeEqual(request.headers.get('x-pin'), env.ACCESS_PIN)) return J({ error: 'Wrong PIN.' }, 401);
     const db = env.DB, path = url.pathname.replace(/\/+$/, ''), m = request.method;
-    const bump = db.prepare("UPDATE meta SET v = v + 1 WHERE k = 'version'");
+    if (!db) return J({ error: 'Database binding "DB" is missing on this Worker. Check wrangler.toml and Settings > Bindings.' }, 500);
     const now = () => new Date().toISOString();
     try {
-      if (path === '/api/ping') return J({ ok: true });
+      const bump = db.prepare("UPDATE meta SET v = v + 1 WHERE k = 'version'");
+      if (path === '/api/ping') {
+        await db.prepare("SELECT 1 FROM meta LIMIT 1").first();
+        return J({ ok: true });
+      }
       if (path === '/api/version' && m === 'GET') {
         const r = await db.prepare("SELECT v FROM meta WHERE k = 'version'").first();
         return J({ version: r ? r.v : 0 });
