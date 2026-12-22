@@ -1,0 +1,13 @@
+name = "rework-sirim"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rework-sirim-db"
+database_id = "14903871-1242-42d5-95c4-259c7fcc359b"
